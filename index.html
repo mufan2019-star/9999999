@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>信念表盘 · 生命刻度</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background: #000000;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+        
+        /* 手表本体 */
+        .watch-container {
+            width: 100%;
+            max-width: 380px;
+            aspect-ratio: 1 / 1.2;
+            background: #0a0c12;
+            border-radius: 54px;
+            padding: 20px;
+            box-shadow: 
+                0 30px 40px -20px rgba(0,0,0,0.8),
+                inset 0 -2px 8px rgba(255,255,255,0.05),
+                inset 0 2px 8px rgba(0,0,0,0.8),
+                0 0 0 8px #1e2128,
+                0 0 0 12px #2d313a;
+            position: relative;
+        }
+        
+        /* 表盘屏幕 - 参考图片的布局 */
+        .watch-screen {
+            background: #101218;
+            border-radius: 40px;
+            height: 100%;
+            padding: 28px 20px;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #2a2f3a;
+        }
+        
+        /* 顶部：星期几 */
+        .weekday-display {
+            color: #7f8fa0;
+            font-size: 24px;
+            font-weight: 400;
+            letter-spacing: 4px;
+            text-align: center;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #1e222c;
+            padding-bottom: 12px;
+        }
+        
+        /* 中间：目标/信念文字 */
+        .goal-line {
+            color: #6b7f99;
+            font-size: 20px;
+            letter-spacing: 2px;
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 300;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+        
+        /* 核心数字区域 */
+        .main-number {
+            font-size: 72px;
+            font-weight: 700;
+            color: #e2d9c7;
+            text-align: center;
+            line-height: 1;
+            margin-bottom: 8px;
+            text-shadow: 0 0 20px rgba(226, 217, 199, 0.3);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 6px;
+        }
+        
+        /* 下面的时分秒 */
+        .time-detail {
+            font-size: 32px;
+            font-weight: 500;
+            color: #9fb0cc;
+            text-align: center;
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px rgba(159, 176, 204, 0.3);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 4px;
+        }
+        
+        /* 底部：当前时间 + 日期 - 完全参考图片 */
+        .bottom-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            border-top: 1px solid #1e222c;
+            padding-top: 20px;
+        }
+        
+        .current-time {
+            color: #7f8fa0;
+            font-size: 28px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .current-date {
+            color: #5f6f80;
+            font-size: 22px;
+            font-weight: 400;
+            background: #1a1f2a;
+            padding: 6px 16px;
+            border-radius: 40px;
+            letter-spacing: 1px;
+        }
+        
+        /* 模式指示器 - 小圆点，放在右上角 */
+        .mode-indicator {
+            position: absolute;
+            top: 35px;
+            right: 35px;
+            display: flex;
+            gap: 6px;
+        }
+        
+        .mode-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2f3545;
+        }
+        
+        .mode-dot.active {
+            background: #7f9fbf;
+            box-shadow: 0 0 10px #5f7f9f;
+        }
+        
+        /* ===== 设置界面 ===== */
+        .settings-panel {
+            background: #151a24;
+            border-radius: 36px;
+            margin-top: 20px;
+            padding: 24px 20px;
+            border: 1px solid #2a313e;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+        }
+        
+        .mode-selector {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            background: #0f131c;
+            border-radius: 40px;
+            padding: 6px;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            border-radius: 40px;
+            color: #8596b0;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+        
+        .mode-btn.active {
+            background: #1f2a3a;
+            color: #d9d0bd;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-label {
+            display: block;
+            color: #9aabca;
+            font-size: 14px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 16px 18px;
+            background: #0f131c;
+            border: 1px solid #2a313e;
+            border-radius: 30px;
+            color: #d9d0bd;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        .input-field:focus {
+            border-color: #5f7f9f;
+        }
+        
+        .input-field::placeholder {
+            color: #3d4658;
+        }
+        
+        .date-row {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .date-row .input-field {
+            flex: 1;
+        }
+        
+        .set-btn {
+            width: 100%;
+            padding: 18px;
+            background: #1f2a3a;
+            border: none;
+            border-radius: 40px;
+            color: #d9d0bd;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            margin-top: 16px;
+            cursor: pointer;
+            border: 1px solid #3a455a;
+            box-shadow: 0 8px 0 #0a0e14;
+            transition: all 0.1s;
+        }
+        
+        .set-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #0a0e14;
+        }
+        
+        .set-btn.secondary {
+            background: #2c3442;
+            margin-top: 12px;
+            font-size: 16px;
+            padding: 14px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="watch-container">
+        <!-- 表盘屏幕 - 完全按照图片布局 -->
+        <div class="watch-screen">
+            <!-- 星期 -->
+            <div class="weekday-display" id="weekdayText">星期六</div>
+            
+            <!-- 目标文字 - 改为"旅行"作为默认 -->
+            <div class="goal-line" id="goalText">旅行</div>
+            
+            <!-- 核心数字（图片上是"11223天"） -->
+            <div class="main-number" id="mainNumber">11223</div>
+            
+            <!-- 时分秒（图片上是"08时01分18秒"） -->
+            <div class="time-detail" id="timeDetail">08时01分18秒</div>
+            
+            <!-- 底部：当前时间 + 日期 -->
+            <div class="bottom-info">
+                <span class="current-time" id="currentTime">08:52</span>
+                <span class="current-date" id="currentDate">4月27日</span>
+            </div>
+            
+            <!-- 模式指示器小圆点（放在右上角） -->
+            <div class="mode-indicator">
+                <span class="mode-dot" id="dotCountdown"></span>
+                <span class="mode-dot" id="dotCountup"></span>
+                <span class="mode-dot" id="dotBelief"></span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 设置面板 -->
+    <div class="settings-panel">
+        <div class="mode-selector">
+            <button class="mode-btn active" data-mode="countdown">⏳ 倒计时</button>
+            <button class="mode-btn" data-mode="countup">📈 正计时</button>
+            <button class="mode-btn" data-mode="belief">✨ 人生信念</button>
+        </div>
+        
+        <!-- 倒计时设置 - 修改引导语为旅行、高考、退休 -->
+        <div id="countdownSettings" class="mode-settings">
+            <div class="input-group">
+                <label class="input-label">你的目标是什么？</label>
+                <input type="text" class="input-field" id="cdGoal" placeholder="旅行、高考、退休" maxlength="20">
+            </div>
+            <div class="input-group">
+                <label class="input-label">目标日期</label>
+                <input type="date" class="input-field" id="cdDate">
+            </div>
+            <div class="input-group">
+                <label class="input-label">目标时间（可选）</label>
+                <input type="time" class="input-field" id="cdTime" value="00:00">
+            </div>
+            <button class="set-btn" id="setCountdown">设为表盘</button>
+        </div>
+        
+        <!-- 正计时设置 -->
+        <div id="countupSettings" class="mode-settings hidden">
+            <div class="input-group">
+                <label class="input-label">你在坚持什么？</label>
+                <input type="text" class="input-field" id="cuGoal" placeholder="例：戒烟、早起、写作" maxlength="20">
+            </div>
+            <div class="input-group">
+                <label class="input-label">开始日期</label>
+                <input type="date" class="input-field" id="cuDate">
+            </div>
+            <div class="input-group">
+                <label class="input-label">开始时间（可选）</label>
+                <input type="time" class="input-field" id="cuTime" value="00:00">
+            </div>
+            <button class="set-btn" id="setCountup">设为表盘</button>
+        </div>
+        
+        <!-- 人生信念设置 -->
+        <div id="beliefSettings" class="mode-settings hidden">
+            <div class="input-group">
+                <label class="input-label">你的信念/座右铭</label>
+                <input type="text" class="input-field" id="blGoal" placeholder="例：耐心、勇气、陪伴" maxlength="20">
+            </div>
+            <button class="set-btn" id="setBelief">设为表盘</button>
+        </div>
+        
+        <button class="set-btn secondary" id="resetToSettings">返回设置</button>
+    </div>
+    
+    <script>
+        (function() {
+            // ==================== 状态管理 ====================
+            let currentMode = 'countdown'; // 默认改为倒计时
+            let currentGoal = {
+                text: '旅行',  // 默认改为旅行
+                date: '2026-12-31', // 设置一个默认日期（今年年底）
+                time: '00:00'
+            };
+            
+            // 从localStorage加载
+            try {
+                const saved = localStorage.getItem('beliefWatch');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    currentMode = data.mode || 'countdown';
+                    currentGoal = data.goal || { text: '旅行', date: '2026-12-31', time: '00:00' };
+                }
+            } catch (e) {}
+            
+            // ==================== DOM 元素 ====================
+            const weekdayText = document.getElementById('weekdayText');
+            const goalText = document.getElementById('goalText');
+            const mainNumber = document.getElementById('mainNumber');
+            const timeDetail = document.getElementById('timeDetail');
+            const currentTimeEl = document.getElementById('currentTime');
+            const currentDateEl = document.getElementById('currentDate');
+            
+            const dotCountdown = document.getElementById('dotCountdown');
+            const dotCountup = document.getElementById('dotCountup');
+            const dotBelief = document.getElementById('dotBelief');
+            
+            // 设置面板元素
+            const modeBtns = document.querySelectorAll('.mode-btn');
+            const countdownSettings = document.getElementById('countdownSettings');
+            const countupSettings = document.getElementById('countupSettings');
+            const beliefSettings = document.getElementById('beliefSettings');
+            
+            // 输入字段
+            const cdGoal = document.getElementById('cdGoal');
+            const cdDate = document.getElementById('cdDate');
+            const cdTime = document.getElementById('cdTime');
+            
+            const cuGoal = document.getElementById('cuGoal');
+            const cuDate = document.getElementById('cuDate');
+            const cuTime = document.getElementById('cuTime');
+            
+            const blGoal = document.getElementById('blGoal');
+            
+            const resetBtn = document.getElementById('resetToSettings');
+            
+            // ==================== 辅助函数 ====================
+            function pad(num) {
+                return num < 10 ? '0' + num : num;
+            }
+            
+            // 获取星期几
+            function getWeekday(date) {
+                const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+                return weekdays[date.getDay()];
+            }
+            
+            // 更新顶部星期和底部时间日期
+            function updateHeaderTime() {
+                const now = new Date();
+                
+                // 星期
+                weekdayText.textContent = getWeekday(now);
+                
+                // 底部时间：08:52 格式
+                const hours = pad(now.getHours());
+                const minutes = pad(now.getMinutes());
+                currentTimeEl.textContent = `${hours}:${minutes}`;
+                
+                // 底部日期：4月27日 格式
+                const month = now.getMonth() + 1;
+                const day = now.getDate();
+                currentDateEl.textContent = `${month}月${day}日`;
+            }
+            
+            // 更新表盘指示器
+            function updateIndicators() {
+                dotCountdown.classList.remove('active');
+                dotCountup.classList.remove('active');
+                dotBelief.classList.remove('active');
+                
+                if (currentMode === 'countdown') dotCountdown.classList.add('active');
+                else if (currentMode === 'countup') dotCountup.classList.add('active');
+                else if (currentMode === 'belief') dotBelief.classList.add('active');
+            }
+            
+            // 保存状态
+            function saveState() {
+                localStorage.setItem('beliefWatch', JSON.stringify({
+                    mode: currentMode,
+                    goal: currentGoal
+                }));
+            }
+            
+            // ==================== 核心更新函数 ====================
+            function updateDisplay() {
+                const now = new Date();
+                
+                // 信念模式
+                if (currentMode === 'belief') {
+                    goalText.textContent = currentGoal.text || '此刻';
+                    
+                    // 信念模式下，核心数字显示当前时间（时:分）
+                    const hours = pad(now.getHours());
+                    const minutes = pad(now.getMinutes());
+                    mainNumber.textContent = `${hours}:${minutes}`;
+                    
+                    // 详细信息显示秒
+                    const seconds = pad(now.getSeconds());
+                    timeDetail.textContent = `${seconds}秒`;
+                    return;
+                }
+                
+                // 如果没有日期，显示默认
+                if (!currentGoal.date) {
+                    goalText.textContent = currentGoal.text || '目标';
+                    mainNumber.textContent = '0';
+                    timeDetail.textContent = '00:00:00';
+                    return;
+                }
+                
+                // 解析目标日期时间
+                const dateStr = currentGoal.date;
+                const timeStr = currentGoal.time || '00:00';
+                
+                let targetDate = new Date(dateStr + 'T' + timeStr + ':00');
+                
+                // 倒计时
+                if (currentMode === 'countdown') {
+                    const diff = targetDate - now;
+                    
+                    if (diff <= 0) {
+                        goalText.textContent = currentGoal.text || '目标';
+                        mainNumber.textContent = '🎉';
+                        timeDetail.textContent = '达成';
+                        return;
+                    }
+                    
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                    
+                    goalText.textContent = `距离${currentGoal.text}`;
+                    mainNumber.textContent = days;
+                    timeDetail.textContent = `${pad(hours)}时${pad(minutes)}分${pad(seconds)}秒`;
+                }
+                
+                // 正计时（包括生命天数）
+                else if (currentMode === 'countup') {
+                    const startDate = new Date(dateStr + 'T' + timeStr + ':00');
+                    const diff = now - startDate;
+                    
+                    if (diff < 0) {
+                        goalText.textContent = `等待开始: ${currentGoal.text}`;
+                        mainNumber.textContent = '0';
+                        timeDetail.textContent = '00时00分00秒';
+                        return;
+                    }
+                    
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                    
+                    goalText.textContent = currentGoal.text;  // 直接显示目标文字，不加前缀
+                    mainNumber.textContent = days;
+                    timeDetail.textContent = `${pad(hours)}时${pad(minutes)}分${pad(seconds)}秒`;
+                }
+            }
+            
+            // ==================== 设置当前表盘 ====================
+            function setCountdown() {
+                const goal = cdGoal.value.trim();
+                const date = cdDate.value;
+                const time = cdTime.value || '00:00';
+                
+                if (!goal) { alert('请输入目标'); return; }
+                if (!date) { alert('请选择日期'); return; }
+                
+                currentMode = 'countdown';
+                currentGoal = { text: goal, date: date, time: time };
+                
+                saveState();
+                updateIndicators();
+                updateDisplay();
+            }
+            
+            function setCountup() {
+                const goal = cuGoal.value.trim();
+                const date = cuDate.value;
+                const time = cuTime.value || '00:00';
+                
+                if (!goal) { alert('请输入目标'); return; }
+                if (!date) { alert('请选择开始日期'); return; }
+                
+                currentMode = 'countup';
+                currentGoal = { text: goal, date: date, time: time };
+                
+                saveState();
+                updateIndicators();
+                updateDisplay();
+            }
+            
+            function setBelief() {
+                const goal = blGoal.value.trim();
+                
+                if (!goal) { alert('请输入信念'); return; }
+                
+                currentMode = 'belief';
+                currentGoal = { text: goal, date: null, time: null };
+                
+                saveState();
+                updateIndicators();
+                updateDisplay();
+            }
+            
+            // ==================== 初始化设置面板 ====================
+            function initSettings() {
+                // 预填当前值
+                if (currentGoal.text) {
+                    cdGoal.value = currentGoal.text;
+                    cuGoal.value = currentGoal.text;
+                    blGoal.value = currentGoal.text;
+                }
+                
+                if (currentGoal.date) {
+                    cdDate.value = currentGoal.date;
+                    cuDate.value = currentGoal.date;
+                } else {
+                    // 如果没有日期，给个默认
+                    const today = new Date().toISOString().split('T')[0];
+                    cdDate.value = today;
+                    cuDate.value = today;
+                }
+                
+                if (currentGoal.time) {
+                    cdTime.value = currentGoal.time;
+                    cuTime.value = currentGoal.time;
+                }
+                
+                // 高亮当前模式
+                modeBtns.forEach(btn => {
+                    const mode = btn.dataset.mode;
+                    if (mode === currentMode) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+                
+                // 显示对应设置面板
+                countdownSettings.classList.add('hidden');
+                countupSettings.classList.add('hidden');
+                beliefSettings.classList.add('hidden');
+                
+                if (currentMode === 'countdown') countdownSettings.classList.remove('hidden');
+                else if (currentMode === 'countup') countupSettings.classList.remove('hidden');
+                else if (currentMode === 'belief') beliefSettings.classList.remove('hidden');
+            }
+            
+            // ==================== 事件绑定 ====================
+            modeBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const mode = this.dataset.mode;
+                    
+                    modeBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    countdownSettings.classList.add('hidden');
+                    countupSettings.classList.add('hidden');
+                    beliefSettings.classList.add('hidden');
+                    
+                    if (mode === 'countdown') countdownSettings.classList.remove('hidden');
+                    else if (mode === 'countup') countupSettings.classList.remove('hidden');
+                    else if (mode === 'belief') beliefSettings.classList.remove('hidden');
+                });
+            });
+            
+            document.getElementById('setCountdown').addEventListener('click', setCountdown);
+            document.getElementById('setCountup').addEventListener('click', setCountup);
+            document.getElementById('setBelief').addEventListener('click', setBelief);
+            
+            resetBtn.addEventListener('click', function() {
+                initSettings();
+            });
+            
+            // ==================== 启动 ====================
+            initSettings();
+            updateIndicators();
+            updateHeaderTime();
+            updateDisplay();
+            
+            // 每秒更新
+            setInterval(() => {
+                updateHeaderTime();
+                updateDisplay();
+            }, 1000);
+            
+        })();
+    </script>
+</body>
+</html>
